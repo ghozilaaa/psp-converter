@@ -6,11 +6,8 @@ import { v4 as uuidv4 } from "uuid";
 import { setJob } from "@/lib/jobs";
 import { IncomingMessage } from "http";
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
+// Max upload size: 2 GB (suitable for large video files on a local app)
+const MAX_FILE_SIZE = 2 * 1024 * 1024 * 1024;
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const uploadsDir = path.join(process.cwd(), "uploads");
@@ -40,7 +37,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const form = formidable({
       uploadDir: uploadsDir,
       keepExtensions: true,
-      maxFileSize: Infinity,
+      maxFileSize: MAX_FILE_SIZE,
     });
 
     form.parse(readable, (err, _fields, files) => {

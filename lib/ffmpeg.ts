@@ -46,10 +46,8 @@ export function convertToPSP(
         "+faststart",
       ])
       .on("progress", (progress) => {
-        const percent = Math.min(
-          Math.round(progress.percent ?? 0),
-          99
-        );
+        // Cap at 99 to avoid showing 100% before the file is fully written
+        const percent = Math.min(Math.round(progress.percent ?? 0), 99);
         onProgress(percent);
       })
       .on("end", () => {

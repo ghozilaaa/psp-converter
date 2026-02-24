@@ -9,6 +9,8 @@ export async function GET(
 
   const encoder = new TextEncoder();
 
+  let intervalId: ReturnType<typeof setInterval> | null = null;
+
   const stream = new ReadableStream({
     start(controller) {
       const sendEvent = (data: object) => {
@@ -17,12 +19,12 @@ export async function GET(
       };
 
       // Poll job status every 500ms
-      const interval = setInterval(() => {
+      intervalId = setInterval(() => {
         const job = getJob(id);
 
         if (!job) {
           sendEvent({ error: "Job not found" });
-          clearInterval(interval);
+          clearInterval(intervalId!);
           controller.close();
           return;
         }
@@ -30,10 +32,16 @@ export async function GET(
         sendEvent({ progress: job.progress, status: job.status });
 
         if (job.status === "done" || job.status === "error") {
-          clearInterval(interval);
+          clearInterval(intervalId!);
           controller.close();
         }
       }, 500);
+    },
+    cancel() {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
     },
   });
 
