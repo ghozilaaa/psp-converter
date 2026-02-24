@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# build artifacts
+.next/
+
+# local data
+uploads/
+outputs/
+
+# env files
+.env*
+
+# OS files
+.DS_Store
